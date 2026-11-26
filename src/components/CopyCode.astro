@@ -1,0 +1,38 @@
+astro
+---
+const { text } = Astro.props;
+const decode = (s: string) =>
+    s
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&#(?:39|x27);/g, "'")
+        .replace(/&amp;/g, '&'); // last, so "&amp;lt;" becomes "&lt;" and not "<"
+
+const value =
+    text ?? decode((await Astro.slots.render('default')).replace(/<[^>]*>/g, ''));
+---
+<span class="copy-wrap"><code class="copy-code" data-copy={value} title="Click to copy" tabindex="0" role="button">{value}</code><span class="copy-msg" aria-live="polite"></span></span>
+
+<style>
+    .copy-code { cursor: pointer; }
+    .copy-code:hover { outline: 1px solid var(--sl-color-accent); }
+    .copy-msg {
+        color: lightgreen;
+        margin-left: 0.4em;
+    }
+</style>
+
+<script>
+    document.addEventListener('click', async (event) => {
+        const elm = (event.target as HTMLElement).closest('.copy-code');
+        if (!elm) return;
+
+        await navigator.clipboard.writeText(elm.dataset.copy ?? '');
+        const msg = elm.nextElementSibling as HTMLElement | null;
+        if (msg) msg.textContent = 'Copied!';
+        setTimeout(() => {
+            msg.textContent = '';
+        }, 2000);
+    });
+</script>

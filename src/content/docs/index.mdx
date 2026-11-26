@@ -1,0 +1,107 @@
+---
+title: Electrolyte
+hero:
+  tagline: Add declarative reactivity and interactivity to HTML.
+  image:
+    file: ../../assets/houston.webp
+  actions:
+    - text: Electrolyte Core
+      link: /core/example/
+      icon: right-arrow
+    - text: Read the Starlight docs
+      link: https://starlight.astro.build
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import CopyCode from '../../components/CopyCode.astro';
+
+## Quick Start
+
+- Electrolyte bootstrap: <CopyCode>`<script src="mycdn.txt"></script>`</CopyCode>
+- Electrolyte core: <CopyCode>`<script src="mycdn.txt"></script>`</CopyCode>
+
+
+## Summary
+
+Electrolyte is a JS library that adds **reactivity, interactivity, and caching** through declarative markup - a regrettably necessary pleonasm.
+
+Elements use attributes to specify: subscriptions to API endpoints, views to render using API data, and event handlers for common web interactivity. It also provides PWA utilities and a component library (both opt-out).\
+Here's a simple counter example where a button publishes and a paragraph subscribes:
+```html
+<!-- Post to /api/count with empty body -->
+<button ly-on="click:@post:/api/count">Increment</button>
+<!-- It's assumed that `POST /api/count` returns { num-clicked: <the updated number> } -->
+<p ly-subs="/api/count" ly-text="/num-clicked"></p> 
+```
+It may be tempting to dismiss Electrolyte as another lightweight framework derivative of htmx, Datastar, or Alpine.js, but Electrolyte distinguishes itself in multiple ways:
+
+- JSON-first server state model, allowing CDN hosting and easier migration
+- Declaration-driven interactivity, state hydration, and error/pending handling
+- Support for mixed render strategies (any combination of SSR, CSR, and SSG)
+- Automatic state & view caching via ETags
+- Reducers + pub-sub topics for derived state, keeping state dependency graphs flat
+- Utilities to use a service worker as a pseudo-backend, giving PWAs a full-stack feel
+- Primitives for DOM interactivity including custom events, command events, and elements
+
+
+<br />
+
+Read more about the philosophy that led to Electrolyte's inception [here](/philosophy/inception/).
+
+
+## Example
+
+Here's a simple ecommerce example where a button adds a product to /cart/items, which is consumed in two separate places:
+```html
+<nav ly-subs="/api/cart">
+    <!-- Get view by selector -->
+    <div id="cart-badge" ly-view="#cart-badge-tmpl"></div> 
+    <!-- OR get view by origin -->
+    <div id="cart-modal" ly-view="/views/cart/modal-item"></div> 
+</nav>
+
+<!-- Add to Cart button -->
+<button ly-on="click:@post:/api/cart">Add to Cart</button>
+
+<!-- Cart badge template -->
+<template id="cart-badge-tmpl">
+    <button aria-label="Cart badge" ly-on="click:--toggle-hidden:#cart-modal">
+        <svg aria-hidden="true">...</svg>
+        <p ly-text="/subtotal"> <!-- From nav's /api/cart sub -->
+    </button>
+</template>
+
+<!-- /views/cart/modal-item -->
+<!-- 
+    Name the index of each item in /items from nav's/api/cart sub,
+    and render this template for each itemIndex, 
+    inserting the fragment at the `beforebegin` of the calling ly-view element.
+-->
+<template ly-spread="/items/[itemIndex]" ly-position="beforebegin">
+    <
+</template>
+```
+
+
+## Electrolyte core
+
+Electrolyte's core is designed to give you just enough functionality to remove the need for JS when authoring reusable components, consuming server state, and adding basic interactivity to your website - whether MPA or SPA.
+
+The core attributes are:
+- `ly-sub`: Specify sources of state and listen for changes, exposing the state to the element's subtree (excl. child subtrees that *also* specify `ly-sub`).
+- `ly-view`: Specify a markup source and render strategy. All markup sources are expected to render to `<template>`s.
+- `ly-render`: Used within template markup to specify where to render and what the status of the closest `ly-sub` must be. This allows one view to specify both "replace contents with rendered template on success" **and** "render the HTTP reponse's status and message and append to the element with id='toasts'".
+- `ly-text`: Select a key from an object in the closest `ly-sub` set of state objects, then render the key as text content in this element.
+- `ly-bind`: Like `ly-text`, but allows you to bind this element's attributes to `ly-sub` state values.
+- `ly-on`: React to events and commands by bubbling an event under a new namespace, invoking a custom command, or calling an action from `Lyte.actions`. A target may be specified - an element in the case of events/commands, and either an element *or* a URL in the case of `Lyte.actions`.
+
+## Service Workers
+
+To seamlessly cache both markup and state, Electrolyte utilizes service workers to intercept all `fetch` calls to the document origin. Responses are sent back to the document as a `message` event, which is then cached by the document.
+
+Since service workers are most commonly used for Progressive Web Apps (PWAs), Electrolyte also adds functionality to treat the service worker as a pseudo-backend process with primitives for routing, caching, and transactions that treat indexedDB as the primary database. This is where this library gets its name - Electrolyte is both a way of rehydrating your HTML, and like a lyteweight (sic.) version of Electron. 
+
+
+### 
