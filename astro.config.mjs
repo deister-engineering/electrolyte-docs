@@ -3,6 +3,8 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
 export default defineConfig({
+    site: 'https://deister-engineering.github.io',
+    base: '/electrolyte-docs',
 	integrations: [
 		starlight({
 			title: 'Electrolyte Docs',
