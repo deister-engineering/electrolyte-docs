@@ -4,41 +4,46 @@ description: Functionality shipped in all versions of electrolyte
 ---
 
 ## ly-on, ly-when?
+*Related: Events, Commands, Selectors, Syntax, Declarative vs. Imperative*
+
+**Description:**\
+Declare how elements should handle certain changes by specifying a trigger, action, and target.
+
+**Example:**\
+`<li ly-on="@dragenter => --swap ~> .list li.active; @dragstart, @click => --activate;">...</li>`
+
+**Arguments & Syntax**
+- `@event`: The name of an event, e.g. `@pointerup`. Allows CustomEvent names.
+- `--command`: A CommandEvent `command` name, e.g. `--serialize`, `--togglepopover`. 
+- `trigger`: Required. An event or command that triggers the action. Must be followed by `=>`. May be expanded to a comma-separated list of triggers.
+- `action`: Required. A command to execute on `target` or an event to dispatch on `target`. May be expended to a comma-separated list of actions.
+- `target`: Optional - defaults to `self`. A selector to invoke `action` on.
+- `=>`: When the left side's trigger is emitted, invoke the right side's action.
+- `~>`: Invoke the left side's action on the first match found by the right side's selector.
+- `~~>`: Invoke the left side's action on all matches found by the right side's selector.
+- `;`: Mark the end of a handler.
+
+**Notes:**
+- `target` may intercept the `action` event or command before it bubbles to the document root where it is processed by Electrolyte's default handler.
+- `command` must be an HTML built-in, Electrolyte built-in, or client-authored with `Lyte.createCommand`.
+- Any number of handlers can be specified for the same `trigger`.
+- The dispatching element is included in `action`'s event payload regardless of whether `action` is an event or a command.
+
 events      | ly-on, trigger/action/target? | add a --render for templates?\
 intervals?  | ly-when, startEvent:endEvent => ...bindings;
 **Nothing in a handler here should be re-using data. All data included in a handler should be *new* since everything else about the element can be queried.**
 
-*Related concepts: Events, Commands, Selectors, Syntax, Declarative vs. Imperative*
-
-**Description:**\
-...
-
-**Example:**\
-`<li ly-on="@dragenter => --swap ~> .list li.active; @dragstart => --activate;">...</li>`
-
-**Arguments**
-- `@event`:
-- `--command`:
-- `trigger`:
-- `action`: 
-- `target`:
-- `=>`:
-- `~>`: Perform the left-hand's operation on the match found by right-hand's selector.
-
-**Notes:**
-- ...
-
 
 
 ## ly-bind
-*Related concepts: State, Syntax, Declarative vs. Imperitive*
+*Related: State, Syntax, Declarative vs. Imperitive*
 
 **Description:**\
-Create a one/two-way binding OR assignment between a key on a local or global state object, and attributes, element properties, or a new local state symbol.
+Create a one-way binding OR assignment between a key on a local or global state object, and attributes, element properties, or a new local state symbol.
 The consumer of the state receives any changes made to the value.
 
 **Example:**\
-`<input type="checkbox" ly-bind="%value <-> $config.darkmode">`
+`<input type="text" name="firstName" ly-bind="%value <- $draft.firstName">...</textarea>`
 
 **Arguments & Keywords**
 - `expressions`: The comma-separated list of bindings and/or assignments.
@@ -48,7 +53,6 @@ The consumer of the state receives any changes made to the value.
 - `_$`: Prefixes a local state object.
 - `=`: Indicates a one-time assignment, every time the element connects to the document.
 - `<-`: Indicates a one-way binding.
-- `<->`: Indicates a two-way binding.
 
 **Notes:**
 - Consumers that bind to a state object use the **last-known-good** copy of the object. 
@@ -57,7 +61,6 @@ The consumer of the state receives any changes made to the value.
     (e.g. `class="fallback-class"` is used when `~class <- _$missing` fails.)
 - Bindings are **last-write-wins** (i.e. the value can desync from what is declared other code overwrites it).
 - Local state bindings lik `_$myobj` always resolve to the `closest` match - even if that object currently has an error.
-- **Two-way binding may be scrapped.**
 
 **Unresolved:**
 - What about conditions and state status? 
@@ -66,7 +69,7 @@ The consumer of the state receives any changes made to the value.
 
 
 ## ly-mount?
-*Related concepts: Rendering, Templates, Hypertext, Selectors*
+*Related: Rendering, Templates, Hypertext, Selectors*
 
 **Description:**\
 ...
@@ -86,7 +89,7 @@ The consumer of the state receives any changes made to the value.
 
 ## ly-spread
 spreading   | ly-spread, "_$item <- _$items" or "_$itemIndex <- _$items[]" or "_$itemId <- _$items{}"
-*Related concepts: State, Bindings, LyteJson*
+*Related: State, Bindings, LyteJson*
 
 **Description:**\
 ...
