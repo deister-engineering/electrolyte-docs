@@ -140,3 +140,61 @@ teleports   | ly-sub
 
 ## <template>
 templates   | *condition, *teleport, spread, bind
+
+
+
+---
+
+
+| Command | Effect on each target |
+|---|---|
+| `--refresh` | Refetch its `ly-subs` endpoints |
+| `--enable`, `--disable` | Remove or add `disabled` |
+| `--focus` | Move focus to it |
+| `--activate`, `--deactivate` | Add or remove the `active` class |
+| `--toggle-active` | Toggle the `active` class |
+| `--toggle-hidden` | Toggle the `hidden` attribute |
+| `--clear` | Empty a control or `<lyte-list>` |
+| `--remove` | Remove it |
+| `--swap` | Exchange positions with this element (first target only) |
+| `--beforebegin`, `--afterbegin`, `--beforeend`, `--afterend` | Move this element to that position (first target only) |
+| `--push`, `--pop`, `--shift`, `--unshift` | Add or remove entries (`<lyte-list>` only) |
+
+---
+
+--submit
+--reset
+--clear
+--swap
+--replace
+--remove
+--refetch
+--remount
+--scroll
+--before/after-begin/end, --inner/outer-HTML
+--sort
+--push/pop/shift/unshift
+--navigate
+--go-back
+--history-pop
+--history-push
+
+Each of the below will have a *set*/unset/toggle variant.
+--activate
+--enable
+--focus
+--hide
+--visibile
+
+conditions
+bindings
+actions
+targets
+triggers
+init
+page
+
+spread
+mount
+pubsub
+
