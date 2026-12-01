@@ -143,6 +143,7 @@ templates   | *condition, *teleport, spread, bind
 
 
 
+<<<<<<< Updated upstream
 ---
 
 
@@ -198,3 +199,72 @@ spread
 mount
 pubsub
 
+=======
+
+
+
+
+
+---
+spreading
+mounting
+handling
+pubsub
+conditional mount
+global/local json state
+bindings
+reactions/rules/handlers
+
+triggers    | state conditions, events, commands
+actions     | bindings, events, commands
+pubsub      | sub to element, pub element, matching command
+
+initial vs. default value
+
+
+ly-init | declare a handler for initial state, bindings,  
+
+---
+
+on the instant a condition is met,
+    perform the action on the target (emit an event on error or miss)
+
+until, on, from
+
+from the instant a start condition is met,
+    bind a symbol to a state (with a fallback/default)
+until the instant an end condition is met,
+
+until, during, from
+
+
+bind value, until condition
+from condition, bind value, until condition
+from condition, bind value
+on condition, perform action
+
+symbol, state
+action, target
+
+class="before"
+ly-when="
+    @start => class+='during';
+    @start:@end => class-='during', class+='after';
+"
+
+Trigger: An event or a command - may be filtered by emitter, a condition of state.
+Action:  A command/event invocation, a binding/assignment, 
+ly-when="
+    @start => class+='active';
+    @end => class-='active';
+"
+
+*Before the @start event, bind class to 'before'. When @start fires, bind class to 'during'. After both @start and @end have first, bind class to 'after'*
+
+
+when the element receives an action from the emitter => the element invokes an action on the target
+trigger on-emitter? => action ~> target
+action ?emitter => 
+
+@event?selector => --action ~> target
+>>>>>>> Stashed changes
